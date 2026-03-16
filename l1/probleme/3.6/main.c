@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define PI 3.14159
 
@@ -20,6 +21,7 @@ typedef struct _Figura Figura;
 typedef struct {
     double (*arie)(Figura *f);       // pointer la functia care va calcula aria elementului f
     double (*perimetru)(Figura *f);  // pointer la functia care va calcula perimetrul elementului f
+    char *(*nume)(void);
 } VTable;
 
 struct _Figura {     // Structura initiala din care vor fi derivate toate tipurile de elemente
@@ -54,8 +56,14 @@ double Cerc_perimetru(Figura *f) {
     return 2 * PI * c->r;
 }
 
+char *Cerc_nume(){
+    char *s=malloc(5*sizeof(char));
+    strcpy(s,"Cerc");
+    return s;
+}
+
 // Variabila care contine pointeri la implementarile functiilor polimorfice pentru Cerc
-VTable vTable_cerc = {Cerc_arie, Cerc_perimetru};
+VTable vTable_cerc = {Cerc_arie, Cerc_perimetru,Cerc_nume};
 
 Cerc *Cerc_new(double r) {
     Cerc *c = (Cerc*)alocare(sizeof(Cerc));
@@ -84,7 +92,13 @@ double triungi_perimetru(Figura *f){
     return t->l1+t->l2+t->l3;
 }
 
-VTable vTable_triunghi={triungi_arie,triungi_perimetru};
+char *Triunghi_nume(){
+    char *s=malloc(9*sizeof(char));
+    strcpy(s,"Triunghi");
+    return s;
+}
+
+VTable vTable_triunghi={triungi_arie,triungi_perimetru,Triunghi_nume};
 
 Triunghi *Triunghi_new(double l1, double l2, double l3){
     Triunghi *t=(Triunghi*)alocare(sizeof(Triunghi));
@@ -106,7 +120,7 @@ int main(void) {
     
     // Afisare perimetre
     for(i = 0; i < nFiguri; i++) {
-        printf("%g %g\n", figuri[i]->vTable->perimetru(figuri[i]), figuri[i]->vTable->arie(figuri[i]));
+        printf("%g %g %s\n", figuri[i]->vTable->perimetru(figuri[i]), figuri[i]->vTable->arie(figuri[i]), figuri[i]->vTable->nume());
     }
 
     return 0;
